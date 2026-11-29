@@ -3,101 +3,148 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MultiSport AI Analysis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiSport AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial,sans-serif}
-header{background:#17243a;padding:20px}
-header h1{margin:0;color:#48d6a0;font-size:23px}
-header p{color:#aab8ca;margin-bottom:0}
-nav{display:flex;gap:10px;overflow-x:auto;padding:12px;background:#1c2b42}
-nav a{color:white;text-decoration:none;padding:10px;white-space:nowrap}
+body{margin:0;background:#081321;color:#edf4ff;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#10243a;border-bottom:2px solid #16c784}
+h1{margin:0;color:#16c784;font-size:25px}
+header p{color:#b5c5d8;margin-bottom:0}
 main{padding:16px;max-width:900px;margin:auto}
-section{background:#1c2b42;padding:17px;margin:14px 0;border-radius:12px}
-h2{font-size:19px;color:#48d6a0}
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat div{background:#263750;padding:15px;border-radius:9px}
-small{color:#b7c5d6}
-button{background:#48d6a0;color:#102033;border:0;padding:12px 16px;border-radius:7px;font-weight:bold}
-input,select{width:100%;padding:12px;margin:7px 0 12px;border-radius:7px;border:1px solid #53647c;background:#101827;color:white}
-.fixture{padding:12px;border-bottom:1px solid #40516a}
-footer{text-align:center;color:#9aabc0;padding:25px}
+.card{background:#12263b;padding:16px;border-radius:12px;margin:14px 0}
+h2{font-size:19px}
+button{background:#16c784;color:#061a13;border:0;padding:12px 17px;border-radius:8px;font-weight:bold}
+input{background:#071727;color:white;border:1px solid #496078;padding:12px;border-radius:8px;max-width:100%}
+.match{background:#1b344d;padding:14px;border-radius:9px;margin:12px 0}
+.teams{font-size:17px;font-weight:bold;margin:8px 0}
+.muted{color:#afc0d2;font-size:13px}
+.status{color:#16c784}
+.error{color:#ff9b9b}
 </style>
 </head>
 <body>
 <header>
 <h1>MultiSport AI</h1>
-<p>Intelligent Sports Analysis & Predictions</p>
+<p>Real sports data. Smarter analysis. Better decisions.</p>
 </header>
-<nav>
-<a href="#dashboard">Dashboard</a>
-<a href="#fixtures">Fixtures</a>
-<a href="#analysis">Analysis</a>
-<a href="#parlay">Parlay</a>
-</nav>
+
 <main>
-<section id="dashboard">
-<h2>Sports Dashboard</h2>
+<div class="card">
+<h2>Dashboard</h2>
 <p>Welcome to your multi-sport analysis platform.</p>
-<div class="stat">
-<div><strong>Sports</strong><br><small>Football first</small></div>
-<div><strong>Analysis</strong><br><small>Statistics and predictions</small></div>
-<div><strong>Fixtures</strong><br><small>Live data integration pending</small></div>
-<div><strong>Mode</strong><br><small>Analysis only</small></div>
+<p>Football data connection: <strong id="connection" class="status">Checking...</strong></p>
 </div>
-</section>
 
-<section id="fixtures">
+<div class="card">
 <h2>Football Fixtures</h2>
-<p>Sample fixtures for testing the interface:</p>
-<div class="fixture">Arsenal vs Chelsea <small>Sample fixture</small></div>
-<div class="fixture">Barcelona vs Real Madrid <small>Sample fixture</small></div>
-<div class="fixture">Liverpool vs Manchester City <small>Sample fixture</small></div>
-<p><small>These are demonstration entries, not confirmed upcoming matches.</small></p>
-</section>
+<p class="muted">Select a date to load real football fixtures.</p>
+<input type="date" id="matchDate">
+<button onclick="loadFixtures()">Load Fixtures</button>
+<p id="message" class="muted">Waiting for fixtures...</p>
+<div id="fixtures"></div>
+</div>
 
-<section id="analysis">
+<div class="card">
 <h2>Match Analysis</h2>
-<label>Home team</label>
-<input id="home" placeholder="Enter home team">
-<label>Away team</label>
-<input id="away" placeholder="Enter away team">
-<label>Competition</label>
-<input id="league" placeholder="Enter league">
-<button onclick="analyse()">Analyse Match</button>
-<div id="analysisResult"></div>
-</section>
+<p>Our analysis section will provide match statistics, form, goals, predictions and confidence estimates as those features are developed.</p>
+</div>
 
-<section id="parlay">
-<h2>Parlay Analysis</h2>
-<p>Review selections before combining them.</p>
-<input id="selection" placeholder="Enter a match or selection">
-<button onclick="addSelection()">Add Selection</button>
-<div id="selections"></div>
-</section>
-</main>
-<footer>
-MultiSport AI © 2026<br>
-Predictions are estimates, not guarantees.
+<div class="card">
+<h2>Other Sports</h2>
+<p>Basketball, tennis and additional sports will be added in later development phases.</p>
+</div>
+
+<footer class="muted">
+<p>MultiSport AI — Predictions are estimates, not guarantees.</p>
 </footer>
+</main>
+
 <script>
-function analyse(){
-let h=document.getElementById('home').value.trim();
-let a=document.getElementById('away').value.trim();
-let l=document.getElementById('league').value.trim();
-if(!h||!a){alert('Enter both teams first.');return;}
-document.getElementById('analysisResult').innerHTML=
-'<p><b>'+h+' vs '+a+'</b></p><p>Competition: '+(l||'Not specified')+'</p><p>Match analysis will appear here when verified statistics are connected.</p>';
+const API_URL = "https://multisport-analysis-2.onrender.com";
+
+function localDate(){
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
 }
-function addSelection(){
-let input=document.getElementById('selection');
-if(!input.value.trim())return;
-let item=document.createElement('p');
-item.textContent=input.value;
-document.getElementById('selections').appendChild(item);
-input.value='';
+
+document.getElementById("matchDate").value = localDate();
+
+async function loadFixtures(){
+  const date = document.getElementById("matchDate").value;
+  const message = document.getElementById("message");
+  const output = document.getElementById("fixtures");
+
+  if(!date){
+    message.textContent = "Please select a date.";
+    return;
+  }
+
+  message.textContent = "Loading football fixtures...";
+  output.innerHTML = "";
+
+  try{
+    const response = await fetch(
+      `${API_URL}/api/fixtures?date=${encodeURIComponent(date)}`
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Unable to load fixtures.");
+    }
+
+    if(data.errors && Object.keys(data.errors).length){
+      throw new Error(JSON.stringify(data.errors));
+    }
+
+    const matches = data.response || [];
+
+    document.getElementById("connection").textContent = "Connected";
+    document.getElementById("connection").className = "status";
+
+    if(matches.length === 0){
+      message.textContent = "No fixtures found for this date.";
+      return;
+    }
+
+    message.textContent = matches.length + " fixtures found.";
+
+    matches.forEach(match => {
+      const item = document.createElement("div");
+      item.className = "match";
+
+      const home = match.teams?.home?.name || "Home team";
+      const away = match.teams?.away?.name || "Away team";
+      const league = match.league?.name || "Competition";
+      const country = match.league?.country || "";
+      const time = match.fixture?.date
+        ? new Date(match.fixture.date).toLocaleString()
+        : "Time unavailable";
+      const status = match.fixture?.status?.long || "Scheduled";
+
+      item.innerHTML = `
+        <div class="muted">${league} ${country ? " • " + country : ""}</div>
+        <div class="teams">${home} vs ${away}</div>
+        <div class="muted">${time}</div>
+        <div class="muted">Status: ${status}</div>
+      `;
+
+      output.appendChild(item);
+    });
+
+  }catch(error){
+    document.getElementById("connection").textContent = "Check connection";
+    document.getElementById("connection").className = "error";
+    message.textContent = "Error: " + error.message;
+  }
 }
+
+loadFixtures();
 </script>
 </body>
-  </html>
+</html>
