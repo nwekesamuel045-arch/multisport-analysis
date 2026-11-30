@@ -90,8 +90,8 @@ app.get("/api/analyze", async (req, res) => {
 
     const home = match.teams.home;
     const away = match.teams.away;
-const toDate = new Date().toISOString().slice(0, 10);
-const fromDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const toDate = "2024-12-31";
+const fromDate = "2024-01-01";
     const [homeData, awayData, h2hData] = await Promise.all([
   apiFootball(`fixtures?team=${home.id}&season=2024&from=${fromDate}&to=${toDate}&status=FT`),
 apiFootball(`fixtures?team=${away.id}&season=2024&from=${fromDate}&to=${toDate}&status=FT`),
