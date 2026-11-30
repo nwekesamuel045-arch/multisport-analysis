@@ -134,7 +134,19 @@ async function loadFixtures(){
         <div class="muted">Status: ${status}</div>
       `;
 
-      output.appendChild(item);
+      const analyseButton = document.createElement("button");
+analyseButton.textContent = "Analyse Match";
+analyseButton.style.marginTop = "12px";
+
+const result = document.createElement("div");
+result.className = "muted";
+result.style.whiteSpace = "pre-line";
+
+analyseButton.onclick = () => analyzeMatch(match.fixture.id, result);
+
+item.appendChild(analyseButton);
+item.appendChild(result);
+output.appendChild(item);
     });
 
   }catch(error){
@@ -143,7 +155,33 @@ async function loadFixtures(){
     message.textContent = "Error: " + error.message;
   }
 }
+async function analyzeMatch(fixtureId, result) {
+  result.textContent = "Analysing match...";
 
+  try {
+    const response = await fetch(
+      `${API_URL}/api/analyze?fixture=${fixtureId}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Analysis failed");
+    }
+
+    result.textContent =
+      `MATCH: ${data.match.homeTeam} vs ${data.match.awayTeam}\n\n` +
+      `HOME TEAM LAST 5:\n` +
+      JSON.stringify(data.homeRecentForm, null, 2) +
+      `\n\nAWAY TEAM LAST 5:\n` +
+      JSON.stringify(data.awayRecentForm, null, 2) +
+      `\n\nHEAD TO HEAD:\n` +
+      JSON.stringify(data.headToHead, null, 2);
+
+  } catch (error) {
+    result.textContent = "Analysis error: " + error.message;
+  }
+    }
 loadFixtures();
 </script>
 </body>
