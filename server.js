@@ -100,7 +100,9 @@ app.get("/api/analyze", async (req, res) => {
     ]);
 
     function summarize(fixtures, teamId) {
-      const games = fixtures.response || [];
+      const games = (fixtures.response || [])
+  .sort((a, b) => new Date(b.fixture.date) - new Date(a.fixture.date))
+  .slice(0, 5);
 
       let wins = 0;
       let draws = 0;
