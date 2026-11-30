@@ -151,7 +151,14 @@ apiFootball(`fixtures?team=${away.id}&season=2024&from=${fromDate}&to=${toDate}&
       },
       homeRecentForm: summarize(homeData, home.id),
       awayRecentForm: summarize(awayData, away.id),
-      headToHead: (h2hData.response || []).map(game => ({
+      headToHead: (h2hData.response || [])
+  .filter(game =>
+    game.fixture.id !== Number(fixtureId) &&
+    game.goals.home !== null &&
+    game.goals.away !== null &&
+    ["FT", "AET", "PEN"].includes(game.fixture.status.short)
+  )
+  .map(game => ({
         date: game.fixture.date,
         home: game.teams.home.name,
         away: game.teams.away.name,
