@@ -33,7 +33,7 @@ async function apiFootball(endpoint) {
   const data = await response.json();
 
   if (!response.ok || (data.errors && Object.keys(data.errors).length > 0)) {
-    throw new Error("Football data request failed");
+    throw new Error(JSON.stringify(data.errors || data));
   }
 
   cache.set(endpoint, {
