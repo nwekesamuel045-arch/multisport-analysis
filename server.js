@@ -98,7 +98,7 @@ app.get("/api/analyze", async (req, res) => {
 ]);
 apiFootball(`fixtures?team=${home.id}&from=${fromDate}&to=${toDate}&status=FT`)
   apiFootball(`fixtures?team=${away.id}&from=${fromDate}&to=${toDate}&status=FT`),
-      fixtures/headtohead?h2h=${home.id}-${away.id}&from=${fromDate}&to=${toDate}`
+      apiFootball(`fixtures/headtohead?h2h=${home.id}-${away.id}&from=${fromDate}&to=${toDate}`)
       )
     ]);
 
