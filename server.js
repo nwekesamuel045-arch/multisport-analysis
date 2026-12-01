@@ -99,7 +99,58 @@ apiFootball(`fixtures?team=${away.id}&season=2024&from=${fromDate}&to=${toDate}&
 ]);
 
 
-    function summarize(fixtures, teamId) {
+    
+function summarize(fixtures, teamId, venue = "all") {
+  let games = (fixtures.response || [])
+    .filter(game => {
+      const isHome = game.teams.home.id === teamId;
+
+      if (venue === "home") return isHome;
+      if (venue === "away") return !isHome;
+
+      return true;
+    })
+    .sort((a, b) =>
+      new Date(b.fixture.date) - new Date(a.fixture.date)
+    )
+    .slice(0, 5);
+
+  let wins = 0;
+  let draws = 0;
+  let losses = 0;
+  let goalsFor = 0;
+  let goalsAgainst = 0;
+  let count = 0;
+
+  games.forEach(game => {
+    const isHome = game.teams.home.id === teamId;
+    const scored = isHome ? game.goals.home : game.goals.away;
+    const conceded = isHome ? game.goals.away : game.goals.home;
+
+    if (scored === null || conceded === null) return;
+
+    count++;
+    goalsFor += scored;
+    goalsAgainst += conceded;
+
+    if (scored > conceded) wins++;
+    else if (scored === conceded) draws++;
+    else losses++;
+  });
+
+  return {
+    matches: count,
+    wins,
+    draws,
+    losses,
+    averageGoalsScored: count
+      ? Number((goalsFor / count).toFixed(2))
+      : null,
+    averageGoalsConceded: count
+      ? Number((goalsAgainst / count).toFixed(2))
+      : null
+  };
+}
       const games = (fixtures.response || [])
   .sort((a, b) => new Date(b.fixture.date) - new Date(a.fixture.date))
   .slice(0, 5);
@@ -149,8 +200,11 @@ apiFootball(`fixtures?team=${away.id}&season=2024&from=${fromDate}&to=${toDate}&
         date: match.fixture.date,
         league: match.league.name
       },
-      homeRecentForm: summarize(homeData, home.id),
-      awayRecentForm: summarize(awayData, away.id),
+  homeRecentForm: summarize(homeData, home.id),
+awayRecentForm: summarize(awayData, away.id),
+
+homeVenueForm: summarize(homeData, home.id, "home"),
+awayVenueForm: summarize(awayData, away.id, "away"),
       headToHead: (h2hData.response || [])
   .filter(game =>
     game.fixture.id !== Number(fixtureId) &&
