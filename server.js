@@ -100,8 +100,9 @@ apiFootball(`fixtures?team=${away.id}&season=2024&from=${fromDate}&to=${toDate}&
 
 
     
+
 function summarize(fixtures, teamId, venue = "all") {
-  let games = (fixtures.response || [])
+  const games = (fixtures.response || [])
     .filter(game => {
       const isHome = game.teams.home.id === teamId;
 
@@ -113,6 +114,19 @@ function summarize(fixtures, teamId, venue = "all") {
     .sort((a, b) =>
       new Date(b.fixture.date) - new Date(a.fixture.date)
     )
+    .slice(0, 5);
+
+  let wins = 0;
+  let draws = 0;
+  let losses = 0;
+  let goalsFor = 0;
+  let goalsAgainst = 0;
+  let count = 0;
+
+  games.forEach(game => {
+    const isHome = game.teams.home.id === teamId;
+    const scored = isHome ? game.goals.home : game.goals.away;
+    const conceded = isHome ? game.goals.away : game.goals.home;
 
     if (scored === null || conceded === null) return;
 
