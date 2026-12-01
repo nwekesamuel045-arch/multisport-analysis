@@ -166,32 +166,6 @@ function summarize(fixtures, teamId, venue = "all") {
         const scored = isHome ? game.goals.home : game.goals.away;
         const conceded = isHome ? game.goals.away : game.goals.home;
 
-        if (scored === null || conceded === null) return;
-
-        goalsFor += scored;
-        goalsAgainst += conceded;
-
-        if (scored > conceded) wins++;
-        else if (scored === conceded) draws++;
-        else losses++;
-      });
-
-      const count = games.length;
-
-      return {
-        matches: count,
-        wins,
-        draws,
-        losses,
-        averageGoalsScored: count
-          ? Number((goalsFor / count).toFixed(2))
-          : null,
-        averageGoalsConceded: count
-          ? Number((goalsAgainst / count).toFixed(2))
-          : null
-      };
-    }
-
     res.json({
       match: {
         fixtureId,
